@@ -1,57 +1,106 @@
-<script>
-  const BACKEND_URL = 'https://your-render-app.onrender.com/api/stk-push';
+const express = require('express');
+const axios = require('axios');
+const cors = require('cors');
 
-  const form = document.querySelector('form');
-  const errEl = form.querySelector('.fx-err');
-  const submitBtn = form.querySelector('button[type="submit"]');
+const app = express();
+const PORT = process.env.PORT || 3000;
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    errEl.textContent = '';
+// Middleware
+app.use(cors()); // Allow requests from your frontend
+app.use(express.json());
 
-    const phone = form.elements.phone.value.trim();
-    const amount = Number(form.elements.amount.value);
+// Log every incoming request for easy tracking in Render logs
+app.use((req, res, next) => {
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+  next();
+});
 
-    // Client-side validation
-    if (!/^(?:0(?:7|1)\d{8}|254(?:7|1)\d{8})$/.test(phone)) {
-      errEl.textContent = 'Please enter a valid Kenyan mobile number (e.g., 0712345678).';
-      return;
-    }
+// Health check route (useful to verify the server is live on Render)
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', message: 'Lipwa STK Push backend is running' });
+});
 
-    if (!Number.isFinite(amount) || amount < 200 || amount > 100000) {
-      errEl.textContent = 'Amount must be between 200 and 100,000 KES.';
-      return;
-    }
+// Initiate STK Push
+app.post('/api/stk-push', async (req, res) => {
+  const { phone_number, amount, name, email } = req.body;
+  const cleanPhone = String(phone_number || '').trim();
+  const numericAmount = Number(amount);
 
-    const originalText = submitBtn.textContent;
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Sending STK push...';
+  console.log('--- New Top-Up Request ---');
+  console.log('Phone:', cleanPhone, '| Amount (KES):', numericAmount);
 
-    try {
-      const response = await fetch(BACKEND_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          phone_number: phone,
-          amount: amount,
-          name: 'John Doe',           // Optional: replace with logged-in user's name
-          email: 'johndoe@gmail.com', // Optional: replace with logged-in user's email
-        }),
-      });
+  // Basic validation matching your form rules
+  if (!/^(?:0(?:7|1)\d{8}|254(?:7|1)\d{8})$/.test(cleanPhone)) {
+    console.warn('Validation failed: Invalid Kenyan mobile number ->', cleanPhone);
+    return res.status(400).json({ error: 'Enter a valid Kenyan mobile number (07XX... or 2547XX...).' });
+  }
 
-      const result = await response.json();
+  if (!Number.isFinite(numericAmount) || numericAmount < 200 || numericAmount > 100000) {
+    console.warn('Validation failed: Amount out of range ->', numericAmount);
+    return res.status(400).json({ error: 'Amount must be between 200 and 100,000 KES.' });
+  }
 
-      if (!response.ok) {
-        errEl.textContent = result.error || 'Could not initiate payment.';
-      } else {
-        errEl.style.color = 'green';
-        errEl.textContent = result.message || 'Check your phone to enter your M-Pesa PIN.';
-      }
-    } catch (err) {
-      errEl.textContent = 'Network error. Please try again.';
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = originalText;
-    }
-  });
-</script>
+  const apiKey = process.env.LIPWA_API_KEY;
+  const channelId = process.env.LIPWA_CHANNEL_ID;
+  const callbackUrl = process.env.LIPWA_CALLBACK_URL;
+
+  if (!apiKey || !channelId || !callbackUrl) {
+    console.error('Configuration error: Missing LIPWA_API_KEY, LIPWA_CHANNEL_ID, or LIPWA_CALLBACK_URL env vars.');
+    return res.status(500).json({ error: 'Server payment configuration is incomplete.' });
+  }
+
+  try {
+    console.log('Sending STK push request to Lipwa API...');
+    const options = {
+      method: 'POST',
+      url: 'https://pay.lipwa.app/api/payments',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      data: {
+        phone_number: cleanPhone,
+        amount: numericAmount,
+        channel_id: channelId,
+        callback_url: callbackUrl,
+        api_ref: {
+          name: name || 'Wallet User',
+          email: email || 'user@example.com',
+        },
+      },
+      timeout: 15000,
+    };
+
+    const response = await axios(options);
+    console.log('Lipwa STK Push initiated successfully:', JSON.stringify(response.data));
+
+    return res.status(200).json({
+      success: true,
+      message: 'STK push sent. Check your phone to enter your M-Pesa PIN.',
+      data: response.data,
+    });
+  } catch (err) {
+    const status = err.response?.status || 502;
+    const errorData = err.response?.data || err.message;
+    console.error(`Lipwa STK Push FAILED (HTTP ${status}):`, JSON.stringify(errorData));
+
+    return res.status(status).json({
+      success: false,
+      error: err.response?.data?.message || 'Failed to initiate STK push.',
+    });
+  }
+});
+
+// Callback endpoint to receive payment results from Lipwa
+app.post('/api/lipwa-callback', (req, res) => {
+  console.log('--- Lipwa Payment Callback Received ---');
+  console.log(JSON.stringify(req.body, null, 2));
+
+  // TODO: Verify the payment status and credit the user's wallet in your database here.
+
+  return res.status(200).json({ received: true });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server listening on port ${PORT}`);
+});
