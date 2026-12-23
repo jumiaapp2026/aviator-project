@@ -500,7 +500,7 @@
   var menu = $('.user-menu-dropdown');
   menu.classList.add('fx-menu');
   menu.innerHTML =
-    '<p>Virtual credits only. Place a bet before the round starts, then cash out before the plane flies away.</p>' +
+    '' +
     '<button type="button" class="fx-reset">Reset credits</button>';
   $('.user').addEventListener('click', function (e) {
     e.stopPropagation(); menu.classList.toggle('sf-hidden');
@@ -931,7 +931,7 @@
     <label data-for="topup withdraw"><span class="fx-amt-label">Amount in KES</span><input name="amount" type="number" inputmode="numeric"></label>
     <div class="fx-anim" role="status" hidden>
       <div class="fx-orbit" aria-hidden="true"><i></i><i></i><svg viewBox="0 0 32 32"><path d="M3 17L29 4l-8 23-6-8z" fill="#fff"/><path d="M15 19L29 4 11 16z" fill="#4ade80"/></svg></div>
-      <strong>Demo deposit initiated</strong><span></span>
+      <strong>Deposit initiated</strong><span></span>
       <div class="fx-bar" aria-hidden="true"></div>
     </div>
     <label class="fx-code" hidden><span></span><input name="code" autocomplete="off" maxlength="9"></label>
@@ -1037,7 +1037,7 @@ submitBtn.textContent = originalText;
   function withdrawDone(amount) {
     var d = document.createElement('dialog');
     d.className = 'fx-done';
-    d.innerHTML = '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg><p>Demo withdrawal successful<br>' + money(amount) + ' play money</p><small>Practice only. No real money was sent.</small><button type="button">Done</button>';
+    d.innerHTML = '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg><p>Demo withdrawal successful<br>' + money(amount) + '</p><small>Practice only. No real money was sent.</small><button type="button">Done</button>';
     for (var i = 0; i < 28; i++) {
       var c = document.createElement('i');
       c.style.cssText = 'left:' + (i * 37 % 100) + '%;background:' + ['#4ade80', '#facc15', '#60a5fa', '#c084fc', '#fb7185'][i % 5] +
@@ -1084,7 +1084,7 @@ submitBtn.textContent = originalText;
     mode = m; form.reset(); err.textContent = '';
     pending = null; form.querySelector('.fx-code').hidden = form.querySelector('.fx-anim').hidden = true;
     form.elements.phone.readOnly = form.elements.amount.readOnly = false;
-    var title = { signup: 'Sign Up', login: 'Log in', topup: 'Deposit', withdraw: 'Withdraw (demo)', update: 'Update details' }[m];
+    var title = { signup: 'Sign Up', login: 'Log in', topup: 'Deposit', withdraw: 'Withdraw', update: 'Update details' }[m];
     dlg.querySelector('h3').textContent = form.querySelector('[type=submit]').textContent = title;
     form.querySelectorAll('label[data-for]').forEach(function (l) { l.hidden = l.dataset.for.indexOf(m) < 0; });
     form.elements.pw.previousElementSibling.textContent = m === 'update' ? 'New password (leave blank to keep)' : 'Password (at least 5 characters)';
