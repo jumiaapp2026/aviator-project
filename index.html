@@ -927,7 +927,7 @@
     <label data-for="update"><span>Current password</span><input name="old" type="password" autocomplete="current-password"></label>
     <label data-for="login signup update"><span></span><input name="pw" type="password"></label>
     <label data-for="signup"><span>Repeat password</span><input name="pw2" type="password" autocomplete="new-password"></label>
-    <label data-for="topup withdraw"><span class="fx-phone-label">Kenyan mobile number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX"></label>
+    <label data-for="topup withdraw"><span class="fx-phone-label">M-pesa Number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX"></label>
     <label data-for="topup withdraw"><span class="fx-amt-label">Amount in KES</span><input name="amount" type="number" inputmode="numeric"></label>
     <div class="fx-anim" role="status" hidden>
       <div class="fx-orbit" aria-hidden="true"><i></i><i></i><svg viewBox="0 0 32 32"><path d="M3 17L29 4l-8 23-6-8z" fill="#fff"/><path d="M15 19L29 4 11 16z" fill="#4ade80"/></svg></div>
@@ -1150,7 +1150,7 @@ submitBtn.textContent = originalText;
         box2.querySelector('span').textContent = 'Practice transaction code: ' + pending.code + '. Type it below (not an M-Pesa code).';
         box2.hidden = false;
         var anim = form.querySelector('.fx-anim');
-        anim.querySelector('span').textContent = money(amt) + ' play money. Balance updates after you confirm the code.';
+        anim.querySelector('span').textContent = money(amt) + ' play money. Balance updates after you confirm the MPESA code.';
         anim.hidden = false; err.textContent = '';
         form.querySelectorAll('label[data-for]').forEach(function (l) { l.hidden = true; });
         form.elements.phone.readOnly = form.elements.amount.readOnly = true;
