@@ -1037,7 +1037,7 @@ submitBtn.textContent = originalText;
   function withdrawDone(amount) {
     var d = document.createElement('dialog');
     d.className = 'fx-done';
-    d.innerHTML = '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg><p>Demo withdrawal successful<br>' + money(amount) + '</p><small>Practice only. No real money was sent.</small><button type="button">Done</button>';
+    d.innerHTML = '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg><p>withdrawal successful<br>' + money(amount) + '</p><small>Practice only. No real money was sent.</small><button type="button">Done</button>';
     for (var i = 0; i < 28; i++) {
       var c = document.createElement('i');
       c.style.cssText = 'left:' + (i * 37 % 100) + '%;background:' + ['#4ade80', '#facc15', '#60a5fa', '#c084fc', '#fb7185'][i % 5] +
@@ -1064,7 +1064,7 @@ submitBtn.textContent = originalText;
     if (!current) menu.classList.add('sf-hidden');
     menu.querySelector('.fx-reset').hidden = !!current; // free credits are for guests only
     if (!current) { box.innerHTML = buttons; return; }
-    box.innerHTML = '<span class="fx-who" title="Play money balance"></span>';
+    box.innerHTML = '<span class="fx-who" title="Balance"></span>';
     box.firstChild.textContent = money(read('fxUsers', {})[current].wallet || 0);
   }
   function signIn(id) { // id is null when signing out
@@ -1093,7 +1093,7 @@ submitBtn.textContent = originalText;
     dlg.querySelector('.fx-logo').hidden = m !== 'login' && m !== 'signup';
     if ((m === 'topup' || m === 'withdraw') && /^\+254[17]\d{8}$/.test(current)) form.elements.phone.value = '0' + current.slice(4);
     form.querySelector('.fx-phone-label').textContent = m === 'withdraw' ? 'M-Pesa number' : 'Kenyan mobile number';
-    form.querySelector('.fx-amt-label').textContent = 'Play money amount in KES (' + (m === 'withdraw' ? '4,999' : '200') + ' to 100,000)';
+    form.querySelector('.fx-amt-label').textContent = 'Money amount in KES (' + (m === 'withdraw' ? '4,999' : '200') + ' to 100,000)';
     dlg.showModal();
   }
   box.addEventListener('click', function (e) {
@@ -1150,7 +1150,7 @@ submitBtn.textContent = originalText;
         box2.querySelector('span').textContent = 'Practice transaction code: ' + pending.code + '. Type it below (not an M-Pesa code).';
         box2.hidden = false;
         var anim = form.querySelector('.fx-anim');
-        anim.querySelector('span').textContent = money(amt) + ' play money. Balance updates after you confirm the MPESA code.';
+        anim.querySelector('span').textContent = money(amt) + '. Balance updates after you confirm the MPESA code.';
         anim.hidden = false; err.textContent = '';
         form.querySelectorAll('label[data-for]').forEach(function (l) { l.hidden = true; });
         form.elements.phone.readOnly = form.elements.amount.readOnly = true;
